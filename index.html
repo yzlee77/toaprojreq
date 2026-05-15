@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOA — IO Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#F4F3EF; --surface:#FFFFFF; --surface2:#EEEDE8; --border:#DDDBD3;
+  --text:#1A1916; --text2:#6B6860; --text3:#9B9A96;
+  --accent:#1E4D8C; --accent-light:#E8EEF7;
+  --accent2:#C45E1A; --accent2-light:#FDF0E8;
+  --success:#2A7A4B; --success-light:#E8F5EE;
+  --warning:#B45309; --warning-light:#FEF3C7;
+  --danger:#B91C1C; --danger-light:#FEE2E2;
+  --radius:8px; --radius-lg:12px;
+  --shadow:0 1px 3px rgba(0,0,0,0.08),0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md:0 4px 12px rgba(0,0,0,0.08),0 2px 4px rgba(0,0,0,0.04);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;min-height:100vh;}
+.app{display:flex;min-height:100vh;}
+.sidebar{width:220px;background:var(--text);color:#fff;display:flex;flex-direction:column;flex-shrink:0;position:fixed;top:0;left:0;bottom:0;z-index:100;}
+.sidebar-logo{padding:20px 20px 16px;border-bottom:1px solid rgba(255,255,255,0.08);}
+.logo-text{font-size:18px;font-weight:600;color:#fff;}
+.logo-sub{font-size:11px;color:rgba(255,255,255,0.4);font-family:'DM Mono',monospace;margin-top:2px;}
+.sidebar-nav{padding:12px 0;flex:1;overflow-y:auto;}
+.nav-label{font-size:10px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.3);padding:8px 20px 4px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 20px;cursor:pointer;font-size:13.5px;color:rgba(255,255,255,0.6);transition:all .15s;border-left:2px solid transparent;}
+.nav-item:hover{color:#fff;background:rgba(255,255,255,0.05);}
+.nav-item.active{color:#fff;background:rgba(255,255,255,0.08);border-left-color:#fff;}
+.nav-icon{font-size:15px;width:18px;text-align:center;}
+.sidebar-footer{padding:16px 20px;border-top:1px solid rgba(255,255,255,0.08);font-size:12px;color:rgba(255,255,255,0.4);}
+.sidebar-footer strong{display:block;color:rgba(255,255,255,0.7);font-size:13px;}
+.admin-badge{display:inline-block;font-size:9px;font-weight:700;text-transform:uppercase;background:var(--accent2);color:#fff;padding:1px 6px;border-radius:3px;margin-top:3px;}
+.main{margin-left:220px;flex:1;display:flex;flex-direction:column;min-height:100vh;}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 28px;height:52px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+.breadcrumb{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text2);}
+.breadcrumb span{color:var(--text);font-weight:500;}
+.notif-btn{width:32px;height:32px;border-radius:50%;background:var(--surface2);border:none;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;position:relative;}
+.notif-dot{position:absolute;top:6px;right:6px;width:7px;height:7px;background:var(--accent2);border-radius:50%;border:1.5px solid var(--surface);}
+.content{padding:28px;flex:1;}
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;}
+.page-title{font-size:20px;font-weight:600;letter-spacing:-0.3px;}
+.page-subtitle{font-size:13px;color:var(--text2);margin-top:3px;}
+.hidden{display:none!important;}
+.mono{font-family:'DM Mono',monospace;}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 18px;box-shadow:var(--shadow);}
+.stat-label{font-size:11.5px;color:var(--text2);font-weight:500;text-transform:uppercase;letter-spacing:0.05em;}
+.stat-value{font-size:26px;font-weight:600;letter-spacing:-0.5px;margin:4px 0 2px;}
+.stat-sub{font-size:12px;color:var(--text3);}
+.stat-a{border-top:3px solid var(--accent);} .stat-o{border-top:3px solid var(--accent2);}
+.stat-g{border-top:3px solid var(--success);} .stat-y{border-top:3px solid var(--warning);}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow);}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.card-title{font-size:14px;font-weight:600;}
+.card-subtitle{font-size:12px;color:var(--text2);margin-top:2px;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--radius);font-family:'DM Sans',sans-serif;font-size:13.5px;font-weight:500;cursor:pointer;transition:all .15s;border:none;}
+.btn-primary{background:var(--accent);color:#fff;} .btn-primary:hover{background:#163d73;}
+.btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border);} .btn-secondary:hover{background:var(--border);}
+.btn-outline{background:transparent;color:var(--accent);border:1px solid var(--accent);} .btn-outline:hover{background:var(--accent-light);}
+.btn-danger{background:var(--danger);color:#fff;} .btn-danger:hover{background:#991b1b;}
+.btn-sm{padding:5px 12px;font-size:12.5px;} .btn-xs{padding:3px 9px;font-size:11.5px;border-radius:5px;}
+.rm-btn{width:28px;height:28px;border:none;background:transparent;color:var(--text3);cursor:pointer;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.rm-btn:hover{background:var(--danger-light);color:var(--danger);}
+.form-group{margin-bottom:16px;}
+.form-label{display:block;font-size:12.5px;font-weight:500;color:var(--text2);margin-bottom:6px;}
+.req{color:var(--danger);margin-left:2px;}
+.form-input,.form-select,.form-textarea{width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius);font-family:'DM Sans',sans-serif;font-size:13.5px;color:var(--text);background:var(--surface);outline:none;transition:border-color .15s;}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(30,77,140,0.08);}
+.form-textarea{resize:vertical;min-height:80px;}
+.form-hint{font-size:11.5px;color:var(--text3);margin-top:4px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11.5px;font-weight:500;}
+.b-blue{background:var(--accent-light);color:var(--accent);} .b-orange{background:var(--accent2-light);color:var(--accent2);}
+.b-green{background:var(--success-light);color:var(--success);} .b-red{background:var(--danger-light);color:var(--danger);}
+.b-yellow{background:var(--warning-light);color:var(--warning);} .b-gray{background:var(--surface2);color:var(--text2);}
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+th{text-align:left;font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;color:var(--text3);padding:10px 14px;border-bottom:1px solid var(--border);white-space:nowrap;}
+td{padding:12px 14px;border-bottom:1px solid var(--surface2);font-size:13.5px;vertical-align:middle;}
+tr:last-child td{border-bottom:none;} tr:hover td{background:#FAFAF8;}
+.tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:24px;}
+.tab{padding:10px 18px;font-size:13.5px;font-weight:500;cursor:pointer;color:var(--text2);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;}
+.tab:hover{color:var(--text);} .tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.alert{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:var(--radius);font-size:13px;margin-bottom:16px;}
+.alert-info{background:var(--accent-light);color:var(--accent);} .alert-warn{background:var(--warning-light);color:var(--warning);}
+.alert-icon{font-size:15px;flex-shrink:0;margin-top:1px;}
+.prog-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.prog-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;box-shadow:var(--shadow);cursor:pointer;transition:all .15s;position:relative;}
+.prog-card:hover{border-color:var(--accent);box-shadow:var(--shadow-md);transform:translateY(-1px);}
+.prog-card.dflt{border-color:var(--accent);}
+.dflt-lbl{position:absolute;top:10px;right:10px;font-size:10px;font-weight:600;background:var(--accent);color:#fff;padding:2px 7px;border-radius:20px;}
+.prog-cat{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--text3);margin-bottom:6px;}
+.prog-name{font-size:15px;font-weight:600;margin-bottom:6px;}
+.prog-dates{font-size:12px;color:var(--text2);margin-bottom:10px;}
+.prog-stats{display:flex;gap:14px;}
+.prog-stat{font-size:11.5px;color:var(--text2);}
+.prog-stat strong{display:block;font-size:16px;font-weight:600;color:var(--text);line-height:1;margin-bottom:2px;}
+.crit-group{border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:12px;background:#FAFAF8;}
+.crit-row{display:grid;grid-template-columns:1fr 100px 1fr 130px 28px;gap:8px;align-items:center;margin-bottom:8px;}
+.logic{display:inline-flex;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid;user-select:none;}
+.logic.and{background:var(--accent-light);color:var(--accent);border-color:rgba(30,77,140,0.2);}
+.logic.or{background:var(--accent2-light);color:var(--accent2);border-color:rgba(196,94,26,0.2);}
+/* Request cards */
+.req-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);margin-bottom:14px;box-shadow:var(--shadow);overflow:hidden;}
+.req-card-hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);background:#FAFAF8;}
+.req-card-num{width:24px;height:24px;background:var(--accent);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+.req-card-body{padding:18px;}
+.pc-block{border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;overflow:hidden;}
+.pc-block-hdr{display:flex;align-items:flex-end;justify-content:space-between;padding:12px 14px;background:#FAFAF8;border-bottom:1px solid var(--border);gap:12px;}
+.pc-prog-hdr{display:grid;grid-template-columns:1fr 160px 32px;gap:8px;padding:7px 14px;background:var(--surface2);border-bottom:1px solid var(--border);}
+.pc-prog-hdr span{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;color:var(--text3);}
+.pc-prog-row{display:grid;grid-template-columns:1fr 160px 32px;gap:8px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--surface2);}
+.pc-prog-ftr{padding:8px 14px;background:#FAFAF8;}
+/* Email preview */
+.email-preview{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.email-hdr-bar{background:var(--surface2);padding:12px 16px;border-bottom:1px solid var(--border);}
+.email-field{font-size:12.5px;margin-bottom:4px;}
+.email-field:last-child{margin-bottom:0;}
+.email-field label{color:var(--text3);font-weight:500;min-width:26px;display:inline-block;}
+.email-body{width:100%;border:none;outline:none;resize:vertical;min-height:300px;padding:16px;font-family:'DM Mono',monospace;font-size:12px;line-height:1.7;color:var(--text);}
+.var-pos{color:var(--warning);font-weight:600;font-family:'DM Mono',monospace;}
+.var-neg{color:var(--danger);font-weight:600;font-family:'DM Mono',monospace;}
+.var-zero{color:var(--success);font-weight:600;font-family:'DM Mono',monospace;}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.35);z-index:200;display:none;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--surface);border-radius:var(--radius-lg);box-shadow:var(--shadow-md);width:100%;max-width:640px;max-height:90vh;overflow-y:auto;animation:mIn .18s ease;}
+.modal-lg{max-width:780px;} .modal-xl{max-width:960px;}
+@keyframes mIn{from{opacity:0;transform:translateY(8px) scale(0.98)}to{opacity:1;transform:none}}
+.modal-hdr{padding:18px 22px 14px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;}
+.modal-title{font-size:16px;font-weight:600;}
+.modal-sub{font-size:12.5px;color:var(--text2);margin-top:3px;}
+.modal-close{width:28px;height:28px;border:none;background:var(--surface2);border-radius:50%;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;color:var(--text2);flex-shrink:0;margin-left:12px;}
+.modal-close:hover{background:var(--border);}
+.modal-body{padding:20px 22px;}
+.modal-footer{padding:14px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;}
+#toast{position:fixed;bottom:24px;right:24px;background:var(--text);color:#fff;padding:11px 18px;border-radius:var(--radius);font-size:13.5px;box-shadow:var(--shadow-md);display:none;z-index:999;}
+</style>
+</head>
+<body>
+<div class="app">
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-text">TOA</div>
+    <div class="logo-sub">Talent Outreach & Acquisition</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-label">Overview</div>
+    <div class="nav-item" onclick="showPage('dashboard')"><span class="nav-icon">⊞</span>Dashboard</div>
+    <div class="nav-label">Internship</div>
+    <div class="nav-item active" id="nav-programmes" onclick="showPage('programmes')"><span class="nav-icon">◫</span>Programmes</div>
+    <div class="nav-item" id="nav-req" onclick="showPage('project-request')"><span class="nav-icon">↗</span>Project Requests</div>
+    <div class="nav-item" id="nav-track" onclick="showPage('tracking')"><span class="nav-icon">◈</span>Request Tracking</div>
+    <div class="nav-item" onclick="showPage('applicants')"><span class="nav-icon">◉</span>Applicants</div>
+    <div class="nav-label">Admin</div>
+    <div class="nav-item" id="nav-pcd" onclick="showPage('pc-directory')"><span class="nav-icon">⊙</span>PC Directory</div>
+    <div class="nav-label">Other</div>
+    <div class="nav-item"><span class="nav-icon">◌</span>Scholarship</div>
+    <div class="nav-item"><span class="nav-icon">◌</span>Career Outreach</div>
+  </nav>
+  <div class="sidebar-footer">
+    <strong>Lee Xiao Ming</strong>
+    Internship Officer (IO)
+    <div class="admin-badge">Admin</div>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="breadcrumb" id="bc">Internship › <span>Programmes</span></div>
+    <button class="notif-btn">🔔<span class="notif-dot"></span></button>
+  </div>
+  <div class="content">
+
+    <!-- PROGRAMMES -->
+    <div id="pg-programmes">
+      <div class="page-header">
+        <div><div class="page-title">Programmes</div><div class="page-subtitle">Manage your internship programmes and intake cycles</div></div>
+        <button class="btn btn-primary" onclick="openModal('m-create-prog')">+ Create Programme</button>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card stat-a"><div class="stat-label">Active Programmes</div><div class="stat-value">6</div><div class="stat-sub">JC, Poly, UG</div></div>
+        <div class="stat-card stat-o"><div class="stat-label">Total Vacancies</div><div class="stat-value">142</div></div>
+        <div class="stat-card stat-g"><div class="stat-label">Applicants</div><div class="stat-value">318</div></div>
+        <div class="stat-card stat-y"><div class="stat-label">Pending Actions</div><div class="stat-value">7</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">All Programmes</div><div class="card-subtitle">Click to view details</div></div>
+          <select class="form-select" style="width:130px;"><option>All Categories</option><option>JC</option><option>Poly</option><option>Post JC</option><option>Post Poly</option><option>UG</option></select>
+        </div>
+        <div class="prog-grid">
+          <div class="prog-card dflt" onclick="showPage('prog-detail')"><div class="dflt-lbl">Default</div><div class="prog-cat">JC</div><div class="prog-name">JC June 2026</div><div class="prog-dates">Jun–Aug 2026</div><div style="margin-bottom:10px;"><span class="badge b-green">Active</span></div><div class="prog-stats"><div class="prog-stat"><strong>28</strong>Vacancies</div><div class="prog-stat"><strong>84</strong>Applicants</div><div class="prog-stat"><strong>3</strong>Projects</div></div></div>
+          <div class="prog-card" onclick="showPage('prog-detail')"><div class="prog-cat">JC</div><div class="prog-name">JC Dec 2026</div><div class="prog-dates">Dec 2026–Feb 2027</div><div style="margin-bottom:10px;"><span class="badge b-yellow">Setup</span></div><div class="prog-stats"><div class="prog-stat"><strong>20</strong>Vacancies</div><div class="prog-stat"><strong>0</strong>Applicants</div><div class="prog-stat"><strong>2</strong>Projects</div></div></div>
+          <div class="prog-card" onclick="showPage('prog-detail')"><div class="prog-cat">Poly</div><div class="prog-name">Poly May 2026</div><div class="prog-dates">May–Jul 2026</div><div style="margin-bottom:10px;"><span class="badge b-green">Active</span></div><div class="prog-stats"><div class="prog-stat"><strong>35</strong>Vacancies</div><div class="prog-stat"><strong>112</strong>Applicants</div><div class="prog-stat"><strong>6</strong>Projects</div></div></div>
+          <div class="prog-card" onclick="showPage('prog-detail')"><div class="prog-cat">UG</div><div class="prog-name">UG Jan–Jun 2026</div><div class="prog-dates">Jan–Jun 2026</div><div style="margin-bottom:10px;"><span class="badge b-blue">Screening</span></div><div class="prog-stats"><div class="prog-stat"><strong>42</strong>Vacancies</div><div class="prog-stat"><strong>98</strong>Applicants</div><div class="prog-stat"><strong>8</strong>Projects</div></div></div>
+          <div class="prog-card" onclick="showPage('prog-detail')"><div class="prog-cat">Post Poly</div><div class="prog-name">Post Poly Jun 2026</div><div class="prog-dates">Jun–Aug 2026</div><div style="margin-bottom:10px;"><span class="badge b-yellow">Setup</span></div><div class="prog-stats"><div class="prog-stat"><strong>12</strong>Vacancies</div><div class="prog-stat"><strong>24</strong>Applicants</div><div class="prog-stat"><strong>2</strong>Projects</div></div></div>
+          <div class="prog-card" style="border:2px dashed var(--border);background:transparent;display:flex;align-items:center;justify-content:center;min-height:150px;" onclick="openModal('m-create-prog')"><div style="text-align:center;color:var(--text3);"><div style="font-size:24px;margin-bottom:6px;">+</div><div style="font-size:13px;font-weight:500;">New Programme</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROGRAMME DETAIL -->
+    <div id="pg-prog-detail" class="hidden">
+      <div class="page-header">
+        <div>
+          <div style="font-size:12px;color:var(--text2);cursor:pointer;margin-bottom:4px;" onclick="showPage('programmes')">← Back to Programmes</div>
+          <div class="page-title">JC June 2026</div>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:4px;"><span class="badge b-blue">JC</span><span class="badge b-green">Active</span><span style="font-size:12px;color:var(--text2);">Jun–Aug 2026</span></div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-secondary btn-sm">Edit</button>
+          <button class="btn btn-primary btn-sm" onclick="showPage('project-request')">Request Projects</button>
+        </div>
+      </div>
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab(this,'t-overview')">Overview</div>
+        <div class="tab" onclick="switchTab(this,'t-criteria')">Criteria</div>
+        <div class="tab" onclick="switchTab(this,'t-projects')">Projects</div>
+      </div>
+      <div id="t-overview">
+        <div class="stats-row">
+          <div class="stat-card stat-a"><div class="stat-label">Vacancies</div><div class="stat-value">28</div></div>
+          <div class="stat-card"><div class="stat-label">Applicants</div><div class="stat-value">84</div></div>
+          <div class="stat-card stat-g"><div class="stat-label">Eligible</div><div class="stat-value">61</div></div>
+          <div class="stat-card stat-y"><div class="stat-label">Pending Review</div><div class="stat-value">5</div><div class="stat-sub">Soft ineligible</div></div>
+        </div>
+        <div class="card"><div class="card-header"><div class="card-title">Pipeline</div></div>
+          <div style="display:flex;align-items:center;">
+            <div style="flex:1;text-align:center;padding:14px 6px;"><div style="font-size:20px;font-weight:600;">84</div><div style="font-size:11.5px;color:var(--text2);margin-top:2px;">Applied</div></div>
+            <div style="color:var(--text3);">›</div>
+            <div style="flex:1;text-align:center;padding:14px 6px;background:var(--accent-light);border-radius:8px;"><div style="font-size:20px;font-weight:600;color:var(--accent);">61</div><div style="font-size:11.5px;color:var(--accent);margin-top:2px;font-weight:500;">Eligible</div></div>
+            <div style="color:var(--text3);">›</div>
+            <div style="flex:1;text-align:center;padding:14px 6px;"><div style="font-size:20px;font-weight:600;">—</div><div style="font-size:11.5px;color:var(--text2);margin-top:2px;">Shortlisted</div></div>
+            <div style="color:var(--text3);">›</div>
+            <div style="flex:1;text-align:center;padding:14px 6px;"><div style="font-size:20px;font-weight:600;">—</div><div style="font-size:11.5px;color:var(--text2);margin-top:2px;">Matched</div></div>
+            <div style="color:var(--text3);">›</div>
+            <div style="flex:1;text-align:center;padding:14px 6px;"><div style="font-size:20px;font-weight:600;">—</div><div style="font-size:11.5px;color:var(--text2);margin-top:2px;">Interview</div></div>
+            <div style="color:var(--text3);">›</div>
+            <div style="flex:1;text-align:center;padding:14px 6px;"><div style="font-size:20px;font-weight:600;">—</div><div style="font-size:11.5px;color:var(--text2);margin-top:2px;">Offered</div></div>
+          </div>
+        </div>
+      </div>
+      <div id="t-criteria" class="hidden">
+        <div class="alert alert-info"><span class="alert-icon">ℹ</span><div>Programme criteria act as an eligibility gate. Evaluated immediately upon application submission.</div></div>
+        <div class="card">
+          <div class="card-header"><div><div class="card-title">Eligibility Criteria</div></div><button class="btn btn-outline btn-sm">+ Add Group</button></div>
+          <div class="crit-group">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;"><div style="font-size:12px;font-weight:600;color:var(--text2);">Group 1</div><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:11.5px;color:var(--text2);">Between groups:</span><span class="logic and" onclick="toggleLogic(this)">AND</span></div></div>
+            <div class="crit-row"><div><select class="form-select"><option>Citizenship</option></select></div><div><select class="form-select"><option>is</option></select></div><div><input class="form-input" value="Singapore Citizen"></div><div><select class="form-select"><option>Auto-Reject</option><option>Soft Ineligible</option></select></div><button class="rm-btn">✕</button></div>
+            <div style="margin:6px 0;"><span class="logic and" onclick="toggleLogic(this)">AND</span></div>
+            <div class="crit-row"><div><select class="form-select"><option>Min Age</option></select></div><div><select class="form-select"><option>≥</option></select></div><div><input class="form-input" value="16"></div><div><select class="form-select"><option>Soft Ineligible</option></select></div><button class="rm-btn">✕</button></div>
+            <button class="btn btn-secondary btn-xs" style="margin-top:8px;">+ Add Criterion</button>
+          </div>
+          <div class="alert alert-warn" style="margin-bottom:0;"><span class="alert-icon">⚠</span><div>Auto-Reject: applicants failing this will receive rejection after <strong>3 working days</strong> from submission.</div></div>
+        </div>
+      </div>
+      <div id="t-projects" class="hidden">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Projects under JC June 2026</div><button class="btn btn-outline btn-sm" onclick="showPage('tracking')">View Tracking</button></div>
+          <div class="table-wrap"><table><thead><tr><th>Project Title</th><th>PC</th><th>Mentor</th><th>Duration</th><th>Vacancies</th><th>Status</th></tr></thead><tbody>
+            <tr><td><strong>Data Analytics Internship</strong></td><td>PC 1</td><td>Tan Wei Liang</td><td>8 weeks</td><td class="mono">2</td><td><span class="badge b-blue">Open</span></td></tr>
+            <tr><td><strong>Policy Research Assistant</strong></td><td>PC 3</td><td>Lim Hui Shan</td><td>10 weeks</td><td class="mono">2</td><td><span class="badge b-blue">Open</span></td></tr>
+          </tbody></table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROJECT REQUEST -->
+    <div id="pg-project-request" class="hidden">
+      <div class="page-header">
+        <div><div class="page-title">Project Requests</div><div class="page-subtitle">Draft placement requests to Programme Centres</div></div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-secondary" onclick="saveDraft()">Save Draft</button>
+          <button class="btn btn-primary" onclick="openEmailPreview()">Preview & Send →</button>
+        </div>
+      </div>
+      <div class="alert alert-info"><span class="alert-icon">ℹ</span><div>Each card = <strong>one email</strong>. Add one or more PCs per email and specify placements per programme. You can have multiple PCs in one email — all recipients will see the full allocation table. AD(P&C) is auto-copied on all emails.</div></div>
+      <div class="card" style="margin-bottom:16px;">
+        <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;">
+          <div class="form-group" style="margin-bottom:0;flex:1;min-width:150px;"><label class="form-label">Response Deadline <span class="req">*</span></label><input class="form-input" type="date" id="req-deadline" value="2026-06-01"></div>
+          <div class="form-group" style="margin-bottom:0;flex:1;min-width:150px;"><label class="form-label">Reminder</label><select class="form-select" id="req-reminder"><option>3 days before deadline</option><option>5 days before deadline</option><option>1 week before deadline</option><option>No reminder</option></select></div>
+          <div class="form-group" style="margin-bottom:0;flex:2;min-width:200px;"><label class="form-label">Global CC <span style="font-weight:400;color:var(--text3);">(all emails)</span></label><input class="form-input" id="req-global-cc" placeholder="e.g. supervisor@dsta.gov.sg"><div class="form-hint">AD(P&C) is always auto-copied</div></div>
+        </div>
+      </div>
+      <div id="req-cards"></div>
+      <button class="btn btn-outline" onclick="addCard()" style="width:100%;justify-content:center;padding:13px;border-style:dashed;margin-top:4px;">+ New Request</button>
+    </div>
+
+    <!-- TRACKING -->
+    <div id="pg-tracking" class="hidden">
+      <div class="page-header">
+        <div><div class="page-title">Request Tracking</div><div class="page-subtitle">Monitor placement uploads vs requested numbers</div></div>
+        <button class="btn btn-outline" onclick="showPage('project-request')">+ New Request</button>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card stat-a"><div class="stat-label">Total Requested</div><div class="stat-value">39</div><div class="stat-sub">Across 3 programmes</div></div>
+        <div class="stat-card stat-g"><div class="stat-label">Vacancies Uploaded</div><div class="stat-value">31</div></div>
+        <div class="stat-card stat-y"><div class="stat-label">Shortfall</div><div class="stat-value">−6</div></div>
+        <div class="stat-card stat-o"><div class="stat-label">Excess</div><div class="stat-value">+2</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">Vacancy Tracking</div><div class="card-subtitle">Placements needed vs intern vacancies uploaded by AD(P&C)</div></div>
+          <div style="display:flex;gap:8px;"><select class="form-select" style="width:160px;"><option>All Programmes</option><option>JC June 2026</option><option>UG Jan–Jun 2026</option></select><select class="form-select" style="width:130px;"><option>All Status</option><option>Pending</option><option>Partial</option><option>Closed</option></select></div>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>PC</th><th>Programme</th><th>Placements Needed</th><th>Projects Created</th><th>Intern Vacancies</th><th>Variance</th><th>Status</th><th>Action</th></tr></thead><tbody>
+          <tr><td><strong>PC 1</strong><div style="font-size:11.5px;color:var(--text2);">Tan Wei Liang</div></td><td><span class="badge b-blue">JC June 2026</span></td><td class="mono">5</td><td class="mono">3</td><td class="mono">5</td><td><span class="var-zero">0 ✓</span></td><td><span class="badge b-green">Matched</span></td><td><button class="btn btn-secondary btn-xs">Close</button></td></tr>
+          <tr><td><strong>PC 1</strong><div style="font-size:11.5px;color:var(--text2);">Tan Wei Liang</div></td><td><span class="badge b-gray">UG Jan–Jun 2026</span></td><td class="mono">8</td><td class="mono">4</td><td class="mono">6</td><td><span class="var-neg">−2 ⚠</span></td><td><span class="badge b-yellow">Partial</span></td><td><button class="btn btn-outline btn-xs" onclick="openModal('m-followup')">Follow Up</button></td></tr>
+          <tr><td><strong>PC 3</strong><div style="font-size:11.5px;color:var(--text2);">Lim Hui Shan</div></td><td><span class="badge b-blue">JC June 2026</span></td><td class="mono">3</td><td class="mono">2</td><td class="mono">2</td><td><span class="var-neg">−1 ⚠</span></td><td><span class="badge b-yellow">Partial</span></td><td><button class="btn btn-outline btn-xs" onclick="openModal('m-followup')">Follow Up</button></td></tr>
+          <tr><td><strong>PC 4</strong><div style="font-size:11.5px;color:var(--text2);">Ng Kai Xin</div></td><td><span class="badge b-blue">JC June 2026</span></td><td class="mono">4</td><td class="mono">3</td><td class="mono">6</td><td><span class="var-pos">+2 ⚠</span></td><td><span class="badge b-orange">Excess</span></td><td><button class="btn btn-secondary btn-xs">Close</button></td></tr>
+          <tr><td><strong>PC 4</strong><div style="font-size:11.5px;color:var(--text2);">Ng Kai Xin</div></td><td><span class="badge b-gray">UG Jan–Jun 2026</span></td><td class="mono">6</td><td class="mono">4</td><td class="mono">6</td><td><span class="var-zero">0 ✓</span></td><td><span class="badge b-green">Matched</span></td><td><button class="btn btn-secondary btn-xs">Close</button></td></tr>
+        </tbody></table></div>
+      </div>
+    </div>
+
+    <!-- PC DIRECTORY -->
+    <div id="pg-pc-directory" class="hidden">
+      <div class="page-header">
+        <div><div class="page-title">PC Directory</div><div class="page-subtitle">Manage Programme Centre heads and contact details</div></div>
+        <button class="btn btn-primary" onclick="openModal('m-add-pc')">+ Add PC</button>
+      </div>
+      <div class="alert alert-info"><span class="alert-icon">ℹ</span><div>The PC Directory links each Programme Centre (PC 1–11) to a PC Head's name and email. Project Requests automatically resolve the correct email when a PC is selected. Only IO Admins can manage this directory.</div></div>
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">Programme Centres</div><div class="card-subtitle">11 PCs configured</div></div><input class="form-input" style="width:220px;" placeholder="Search PC or name..."></div>
+        <div class="table-wrap"><table><thead><tr><th>PC</th><th>PC Head Name</th><th>Email</th><th>Division</th><th>Last Updated</th><th>Action</th></tr></thead><tbody>
+          <tr><td><strong>PC 1</strong></td><td>Tan Wei Liang</td><td class="mono" style="font-size:12px;">tanweiliang@dsta.gov.sg</td><td>Technology Division</td><td style="color:var(--text3);font-size:12px;">1 Feb 2026</td><td><button class="btn btn-secondary btn-xs" onclick="openEditPC('PC 1','Tan Wei Liang','tanweiliang@dsta.gov.sg','Technology Division')">Edit</button></td></tr>
+          <tr><td><strong>PC 2</strong></td><td>Ahmad Faris</td><td class="mono" style="font-size:12px;">ahmadfaris@dsta.gov.sg</td><td>Systems Engineering</td><td style="color:var(--text3);font-size:12px;">1 Feb 2026</td><td><button class="btn btn-secondary btn-xs" onclick="openEditPC('PC 2','Ahmad Faris','ahmadfaris@dsta.gov.sg','Systems Engineering')">Edit</button></td></tr>
+          <tr><td><strong>PC 3</strong></td><td>Lim Hui Shan</td><td class="mono" style="font-size:12px;">limhuishan@dsta.gov.sg</td><td>Strategy & Policy</td><td style="color:var(--text3);font-size:12px;">1 Feb 2026</td><td><button class="btn btn-secondary btn-xs" onclick="openEditPC('PC 3','Lim Hui Shan','limhuishan@dsta.gov.sg','Strategy & Policy')">Edit</button></td></tr>
+          <tr><td><strong>PC 4</strong></td><td>Ng Kai Xin</td><td class="mono" style="font-size:12px;">ngkaixin@dsta.gov.sg</td><td>Communications</td><td style="color:var(--text3);font-size:12px;">1 Feb 2026</td><td><button class="btn btn-secondary btn-xs" onclick="openEditPC('PC 4','Ng Kai Xin','ngkaixin@dsta.gov.sg','Communications')">Edit</button></td></tr>
+          <tr><td><strong>PC 5</strong></td><td>Rajan Selvam</td><td class="mono" style="font-size:12px;">rajanselvam@dsta.gov.sg</td><td>Logistics</td><td style="color:var(--text3);font-size:12px;">1 Feb 2026</td><td><button class="btn btn-secondary btn-xs" onclick="openEditPC('PC 5','Rajan Selvam','rajanselvam@dsta.gov.sg','Logistics')">Edit</button></td></tr>
+          <tr><td><strong>PC 6</strong></td><td>Chen Li Ying</td><td class="mono" style="font-size:12px;">chenliying@dsta.gov.sg</td><td>Data Science</td><td style="color:var(--text3);font-size:12px;">1 Feb 2026</td><td><button class="btn btn-secondary btn-xs" onclick="openEditPC('PC 6','Chen Li Ying','chenliying@dsta.gov.sg','Data Science')">Edit</button></td></tr>
+          <tr><td><strong>PC 7</strong></td><td>Mohammed Iqbal</td><td class="mono" style="font-size:12px;">mohammediqbal@dsta.gov.sg</td><td>Cyber Security</td><td style="color:var(--text3);font-size:12px;">1 Feb 2026</td><td><button class="btn btn-secondary btn-xs" onclick="openEditPC('PC 7','Mohammed Iqbal','mohammediqbal@dsta.gov.sg','Cyber Security')">Edit</button></td></tr>
+          <tr><td><strong>PC 8</strong></td><td>Priya Nair</td><td class="mono" style="font-size:12px;">priyanair@dsta.gov.sg</td><td>Human Resources</td><td style="color:var(--text3);font-size:12px;">1 Feb 2026</td><td><button class="btn btn-secondary btn-xs" onclick="openEditPC('PC 8','Priya Nair','priyanair@dsta.gov.sg','Human Resources')">Edit</button></td></tr>
+          <tr><td><strong>PC 9</strong></td><td>Loh Beng Kiat</td><td class="mono" style="font-size:12px;">lohbengkiat@dsta.gov.sg</td><td>Finance</td><td style="color:var(--text3);font-size:12px;">1 Feb 2026</td><td><button class="btn btn-secondary btn-xs" onclick="openEditPC('PC 9','Loh Beng Kiat','lohbengkiat@dsta.gov.sg','Finance')">Edit</button></td></tr>
+          <tr><td><strong>PC 10</strong></td><td>Siti Rahimah</td><td class="mono" style="font-size:12px;">sitirahimah@dsta.gov.sg</td><td>Operations</td><td style="color:var(--text3);font-size:12px;">1 Feb 2026</td><td><button class="btn btn-secondary btn-xs" onclick="openEditPC('PC 10','Siti Rahimah','sitirahimah@dsta.gov.sg','Operations')">Edit</button></td></tr>
+          <tr><td><strong>PC 11</strong></td><td>Kevin Tay</td><td class="mono" style="font-size:12px;">kevintay@dsta.gov.sg</td><td>Research & Development</td><td style="color:var(--text3);font-size:12px;">1 Feb 2026</td><td><button class="btn btn-secondary btn-xs" onclick="openEditPC('PC 11','Kevin Tay','kevintay@dsta.gov.sg','Research & Development')">Edit</button></td></tr>
+        </tbody></table></div>
+      </div>
+    </div>
+
+    <div id="pg-applicants" class="hidden"><div class="page-header"><div><div class="page-title">Applicants</div></div></div><div class="card" style="text-align:center;padding:40px;color:var(--text3);">Applicant management coming soon</div></div>
+    <div id="pg-dashboard" class="hidden"><div class="page-header"><div><div class="page-title">Dashboard</div></div></div><div class="card" style="text-align:center;padding:40px;color:var(--text3);">Dashboard coming soon</div></div>
+  </div>
+</main>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="m-create-prog">
+  <div class="modal modal-lg">
+    <div class="modal-hdr"><div><div class="modal-title">Create New Programme</div></div><button class="modal-close" onclick="closeModal('m-create-prog')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row"><div class="form-group"><label class="form-label">Programme Name <span class="req">*</span></label><input class="form-input" placeholder="e.g. JC June 2026"></div><div class="form-group"><label class="form-label">Category <span class="req">*</span></label><select class="form-select"><option value="">Select...</option><option>JC</option><option>Poly</option><option>Post JC</option><option>Post Poly</option><option>UG</option></select></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Start Date</label><input class="form-input" type="date"></div><div class="form-group"><label class="form-label">End Date</label><input class="form-input" type="date"></div></div>
+      <div class="form-group"><label class="form-label">Description</label><textarea class="form-textarea" placeholder="Optional notes..."></textarea></div>
+      <div class="form-group"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13.5px;"><input type="checkbox" style="accent-color:var(--accent);"> Set as my default programme view</label></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('m-create-prog')">Cancel</button><button class="btn btn-primary" onclick="closeModal('m-create-prog');showPage('prog-detail')">Next: Set Criteria →</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="m-add-pc">
+  <div class="modal">
+    <div class="modal-hdr"><div><div class="modal-title">Add Programme Centre</div><div class="modal-sub">Link a new PC number to a PC Head</div></div><button class="modal-close" onclick="closeModal('m-add-pc')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row"><div class="form-group"><label class="form-label">PC Number <span class="req">*</span></label><select class="form-select"><option>PC 12</option><option>PC 13</option></select></div><div class="form-group"><label class="form-label">Division</label><input class="form-input" placeholder="e.g. Technology Division"></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">PC Head Name <span class="req">*</span></label><input class="form-input" placeholder="Full name"></div><div class="form-group"><label class="form-label">PC Head Email <span class="req">*</span></label><input class="form-input" type="email" placeholder="name@dsta.gov.sg"></div></div>
+      <div class="alert alert-info" style="margin-bottom:0;"><span class="alert-icon">ℹ</span><div>When a PC Head changes, update the record here. Project Requests will automatically use the updated email.</div></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('m-add-pc')">Cancel</button><button class="btn btn-primary" onclick="closeModal('m-add-pc');showToast('✓ PC added successfully')">Save</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="m-edit-pc">
+  <div class="modal">
+    <div class="modal-hdr"><div><div class="modal-title" id="epc-title">Edit PC</div><div class="modal-sub" id="epc-sub"></div></div><button class="modal-close" onclick="closeModal('m-edit-pc')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row"><div class="form-group"><label class="form-label">PC Number</label><input class="form-input" id="epc-num" disabled style="background:var(--surface2);color:var(--text3);"></div><div class="form-group"><label class="form-label">Division</label><input class="form-input" id="epc-div"></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">PC Head Name <span class="req">*</span></label><input class="form-input" id="epc-name"></div><div class="form-group"><label class="form-label">PC Head Email <span class="req">*</span></label><input class="form-input" id="epc-email" type="email"></div></div>
+      <div class="alert alert-warn" style="margin-bottom:0;"><span class="alert-icon">⚠</span><div>Updating this record will affect all future Project Request emails addressed to this PC.</div></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-danger btn-sm" style="margin-right:auto;">Remove PC</button><button class="btn btn-secondary" onclick="closeModal('m-edit-pc')">Cancel</button><button class="btn btn-primary" onclick="closeModal('m-edit-pc');showToast('✓ PC record updated')">Save Changes</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="m-email-preview">
+  <div class="modal modal-xl">
+    <div class="modal-hdr"><div><div class="modal-title">Preview & Send</div><div class="modal-sub" id="preview-sub">Review emails before sending</div></div><button class="modal-close" onclick="closeModal('m-email-preview')">✕</button></div>
+    <div class="modal-body">
+      <div class="alert alert-info" style="margin-bottom:16px;"><span class="alert-icon">ℹ</span><div>One email per request card. AD(P&C) is auto-copied on all. You may edit each email body before sending.</div></div>
+      <div id="ep-tabs" class="tabs" style="margin-bottom:16px;overflow-x:auto;flex-wrap:nowrap;white-space:nowrap;"></div>
+      <div id="ep-panels"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('m-email-preview');saveDraft()">Save as Draft</button><button class="btn btn-primary" onclick="sendAll()">Send All ✉</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="m-followup">
+  <div class="modal">
+    <div class="modal-hdr"><div><div class="modal-title">Follow Up</div></div><button class="modal-close" onclick="closeModal('m-followup')">✕</button></div>
+    <div class="modal-body">
+      <div class="alert alert-warn"><span class="alert-icon">⚠</span><div>Shortfall detected. Send a follow-up to the PC Head to request additional project submissions.</div></div>
+      <div class="form-group"><label class="form-label">Message</label><textarea class="form-textarea" style="min-height:120px;">Hi,
+
+We note there is a shortfall in the vacancies uploaded vs placements requested. Could you please advise if additional projects can be submitted to AD(P&amp;C)?
+
+Thank you.</textarea></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('m-followup')">Cancel</button><button class="btn btn-primary" onclick="closeModal('m-followup');showToast('✉ Follow-up sent')">Send</button></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const PC_DIR = [
+  {pc:'PC 1',  name:'Tan Wei Liang',  email:'tanweiliang@dsta.gov.sg',   div:'Technology Division'},
+  {pc:'PC 2',  name:'Ahmad Faris',    email:'ahmadfaris@dsta.gov.sg',    div:'Systems Engineering'},
+  {pc:'PC 3',  name:'Lim Hui Shan',   email:'limhuishan@dsta.gov.sg',    div:'Strategy & Policy'},
+  {pc:'PC 4',  name:'Ng Kai Xin',     email:'ngkaixin@dsta.gov.sg',      div:'Communications'},
+  {pc:'PC 5',  name:'Rajan Selvam',   email:'rajanselvam@dsta.gov.sg',   div:'Logistics'},
+  {pc:'PC 6',  name:'Chen Li Ying',   email:'chenliying@dsta.gov.sg',    div:'Data Science'},
+  {pc:'PC 7',  name:'Mohammed Iqbal', email:'mohammediqbal@dsta.gov.sg', div:'Cyber Security'},
+  {pc:'PC 8',  name:'Priya Nair',     email:'priyanair@dsta.gov.sg',     div:'Human Resources'},
+  {pc:'PC 9',  name:'Loh Beng Kiat',  email:'lohbengkiat@dsta.gov.sg',   div:'Finance'},
+  {pc:'PC 10', name:'Siti Rahimah',   email:'sitirahimah@dsta.gov.sg',   div:'Operations'},
+  {pc:'PC 11', name:'Kevin Tay',      email:'kevintay@dsta.gov.sg',      div:'Research & Development'},
+];
+const PROGS = ['JC June 2026','JC Dec 2026','Poly May 2026','UG Jan–Jun 2026','Post Poly Jun 2026'];
+let cardCnt = 0, blkCnt = 0;
+
+// NAV
+const PAGE_MAP = {
+  'programmes':'pg-programmes','prog-detail':'pg-prog-detail',
+  'project-request':'pg-project-request','tracking':'pg-tracking',
+  'pc-directory':'pg-pc-directory','applicants':'pg-applicants','dashboard':'pg-dashboard'
+};
+const NAV_MAP = {
+  'programmes':'nav-programmes','prog-detail':'nav-programmes',
+  'project-request':'nav-req','tracking':'nav-track','pc-directory':'nav-pcd'
+};
+const BC_MAP = {
+  'programmes':'Internship › <span>Programmes</span>',
+  'prog-detail':'Internship › Programmes › <span>JC June 2026</span>',
+  'project-request':'Internship › <span>Project Requests</span>',
+  'tracking':'Internship › <span>Request Tracking</span>',
+  'pc-directory':'Admin › <span>PC Directory</span>',
+  'applicants':'Internship › <span>Applicants</span>',
+  'dashboard':'<span>Dashboard</span>'
+};
+
+function showPage(p) {
+  Object.values(PAGE_MAP).forEach(id => { const el=document.getElementById(id); if(el){el.classList.add('hidden');} });
+  const pg = document.getElementById(PAGE_MAP[p]);
+  if (pg) pg.classList.remove('hidden');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const nav = document.getElementById(NAV_MAP[p]);
+  if (nav) nav.classList.add('active');
+  const bc = document.getElementById('bc');
+  if (bc && BC_MAP[p]) bc.innerHTML = BC_MAP[p];
+  if (p === 'project-request' && cardCnt === 0) addCard();
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(o => o.addEventListener('click', e => { if(e.target===o) o.classList.remove('open'); }));
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  setTimeout(()=>t.style.display='none', 2400);
+}
+function saveDraft() { showToast('✓ Draft saved'); }
+
+function switchTab(el, tabId) {
+  const tabGroup = ['t-overview','t-criteria','t-projects'];
+  el.closest('.tabs').querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  tabGroup.forEach(t => { const e=document.getElementById(t); if(e) e.classList.toggle('hidden', t!==tabId); });
+}
+
+function toggleLogic(el) {
+  if(el.classList.contains('and')){el.classList.replace('and','or');el.textContent='OR';}
+  else{el.classList.replace('or','and');el.textContent='AND';}
+}
+
+function openEditPC(pc,name,email,div) {
+  document.getElementById('epc-title').textContent='Edit '+pc;
+  document.getElementById('epc-sub').textContent=div;
+  document.getElementById('epc-num').value=pc;
+  document.getElementById('epc-name').value=name;
+  document.getElementById('epc-email').value=email;
+  document.getElementById('epc-div').value=div;
+  openModal('m-edit-pc');
+}
+
+// REQUEST CARDS
+function addCard() {
+  cardCnt++;
+  const id = cardCnt;
+  const el = document.createElement('div');
+  el.className='req-card'; el.id='rc-'+id;
+  el.innerHTML=`
+    <div class="req-card-hdr">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="req-card-num">${id}</div>
+        <div style="font-weight:600;font-size:13.5px;">Email Request ${id}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span id="cs-${id}" style="font-size:12px;color:var(--text3);">No PCs added</span>
+        <button class="rm-btn" onclick="removeCard(${id})">✕</button>
+      </div>
+    </div>
+    <div class="req-card-body">
+      <div class="form-group" style="margin-bottom:14px;">
+        <label class="form-label">CC <span style="font-weight:400;color:var(--text3);">(this email only — optional)</span></label>
+        <input class="form-input" id="cc-${id}" placeholder="e.g. deputy@dsta.gov.sg">
+      </div>
+      <div id="pb-${id}"></div>
+      <button class="btn btn-outline btn-sm" onclick="addBlock(${id})" style="margin-top:8px;">+ Add PC</button>
+    </div>`;
+  document.getElementById('req-cards').appendChild(el);
+  addBlock(id);
+}
+
+function removeCard(id) {
+  if(document.querySelectorAll('.req-card').length<=1){showToast('At least one request needed');return;}
+  document.getElementById('rc-'+id)?.remove();
+}
+
+function pcOpts(sel) {
+  return PC_DIR.map(p=>`<option value="${p.pc}"${p.pc===sel?' selected':''}>${p.pc} — ${p.name}</option>`).join('');
+}
+function progOpts(sel) {
+  return PROGS.map(p=>`<option${p===sel?' selected':''}>${p}</option>`).join('');
+}
+
+function addBlock(cardId) {
+  blkCnt++;
+  const bid = blkCnt;
+  const container = document.getElementById('pb-'+cardId);
+  const used = Array.from(container.querySelectorAll('select.pc-sel')).map(s=>s.value);
+  const avail = PC_DIR.find(p=>!used.includes(p.pc)) || PC_DIR[0];
+  const el = document.createElement('div');
+  el.className='pc-block'; el.id='bl-'+bid;
+  el.innerHTML=`
+    <div class="pc-block-hdr">
+      <div style="flex:1;">
+        <label class="form-label" style="margin-bottom:4px;">To (PC) <span class="req">*</span></label>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <select class="form-select pc-sel" style="width:230px;" id="ps-${bid}" onchange="onPCChange(${bid},${cardId},this)">${pcOpts(avail.pc)}</select>
+          <span style="font-size:12px;color:var(--text3);" id="pe-${bid}">${avail.email}</span>
+        </div>
+      </div>
+      <button class="rm-btn" onclick="removeBlock(${bid},${cardId})" style="margin-top:18px;flex-shrink:0;">✕</button>
+    </div>
+    <div class="pc-prog-hdr"><span>Programme</span><span style="text-align:center;">Placements Needed</span><span></span></div>
+    <div id="pr-${bid}">
+      <div class="pc-prog-row">
+        <select class="form-select" style="font-size:13px;">${progOpts('JC June 2026')}</select>
+        <input class="form-input mono" type="number" min="0" placeholder="0" style="text-align:center;">
+        <button class="rm-btn" onclick="removeProgRow(this,${bid})">✕</button>
+      </div>
+    </div>
+    <div class="pc-prog-ftr"><button class="btn btn-secondary btn-xs" onclick="addProgRow(${bid})">+ Add Programme</button></div>`;
+  container.appendChild(el);
+  updateSummary(cardId);
+}
+
+function removeBlock(bid, cardId) {
+  const card = document.getElementById('rc-'+cardId);
+  if(card.querySelectorAll('.pc-block').length<=1){showToast('At least one PC required per request');return;}
+  document.getElementById('bl-'+bid)?.remove();
+  updateSummary(cardId);
+}
+
+function onPCChange(bid, cardId, sel) {
+  const pc = PC_DIR.find(p=>p.pc===sel.value);
+  if(pc) document.getElementById('pe-'+bid).textContent=pc.email;
+  updateSummary(cardId);
+}
+
+function updateSummary(cardId) {
+  const card = document.getElementById('rc-'+cardId);
+  if(!card) return;
+  const pcs = Array.from(card.querySelectorAll('select.pc-sel')).map(s=>s.value);
+  const el = document.getElementById('cs-'+cardId);
+  if(el) el.textContent = pcs.length ? pcs.join(', ') : 'No PCs added';
+}
+
+function addProgRow(bid) {
+  const c = document.getElementById('pr-'+bid);
+  const d = document.createElement('div');
+  d.className='pc-prog-row';
+  d.innerHTML=`<select class="form-select" style="font-size:13px;">${progOpts('')}</select><input class="form-input mono" type="number" min="0" placeholder="0" style="text-align:center;"><button class="rm-btn" onclick="removeProgRow(this,${bid})">✕</button>`;
+  c.appendChild(d);
+}
+
+function removeProgRow(btn, bid) {
+  const c = document.getElementById('pr-'+bid);
+  if(c.querySelectorAll('.pc-prog-row').length<=1){showToast('At least one programme required');return;}
+  btn.closest('.pc-prog-row').remove();
+}
+
+// EMAIL PREVIEW
+function collectCards() {
+  return Array.from(document.querySelectorAll('.req-card')).map(card => {
+    const cardId = card.id.replace('rc-','');
+    const cardCC = document.getElementById('cc-'+cardId)?.value.trim()||'';
+    const blocks = Array.from(card.querySelectorAll('.pc-block')).map(bl => {
+      const bid = bl.id.replace('bl-','');
+      const pcVal = document.getElementById('ps-'+bid)?.value;
+      const pcData = PC_DIR.find(p=>p.pc===pcVal);
+      if(!pcData) return null;
+      const rows = Array.from(document.getElementById('pr-'+bid)?.querySelectorAll('.pc-prog-row')||[]).map(r=>({
+        prog: r.querySelector('select')?.value||'',
+        qty: r.querySelector('input[type="number"]')?.value||'0'
+      })).filter(r=>r.prog);
+      return rows.length ? {...pcData, rows} : null;
+    }).filter(Boolean);
+    return blocks.length ? {cardId, cardCC, blocks} : null;
+  }).filter(Boolean);
+}
+
+function buildBody(card, deadline, reminder) {
+  const allProgs = [...new Set(card.blocks.flatMap(b=>b.rows.map(r=>r.prog)))];
+  const COL = 24, PCOL = 12;
+  const line = '+'+'-'.repeat(COL+2)+card.blocks.map(()=>'+'+'-'.repeat(PCOL+2)).join('')+'+';
+  const hdr = '| '+'Programme'.padEnd(COL)+' '+card.blocks.map(b=>'| '+b.pc.padEnd(PCOL)+' ').join('')+'|';
+  const nmRow = '| '+' '.repeat(COL)+' '+card.blocks.map(b=>'| '+b.name.substring(0,PCOL).padEnd(PCOL)+' ').join('')+'|';
+  const rows = allProgs.map(prog=>'| '+prog.padEnd(COL)+' '+card.blocks.map(b=>{const r=b.rows.find(r=>r.prog===prog);return'| '+(r?r.qty:'0').padStart(PCOL)+' ';}).join('')+'|');
+  const remLine = reminder&&reminder!=='No reminder'?`\nA reminder will be sent ${reminder}.`:'';
+  const toNames = card.blocks.map(b=>b.name).join(', ');
+  return `Hi ${toNames},
+
+I hope this message finds you well.
+
+We are planning for the upcoming internship intakes and would like to request your respective Programme Centre's project submissions based on the placement allocations below:
+
+${line}
+${hdr}
+${nmRow}
+${line}
+${rows.join('\n')}
+${line}
+
+For each placement slot, please provide the following project details to AD(P&C):
+  • Project Title
+  • Project Description
+  • Mentor Name & Designation
+  • Short Mentor Write-up
+  • Project Duration
+  • Project Criteria (skills / disciplines required)
+  • Number of placements per project
+
+Please submit all details to AD(P&C) (cc'd) by ${deadline||'1 June 2026'}.${remLine}
+
+Thank you for your support.
+
+Best regards,
+Lee Xiao Ming
+Internship Officer, DSTA`;
+}
+
+function openEmailPreview() {
+  const cards = collectCards();
+  if(!cards.length){showToast('Add at least one PC with programmes');return;}
+  const deadline = document.getElementById('req-deadline')?.value||'1 June 2026';
+  const reminder = document.getElementById('req-reminder')?.value||'';
+  const gCC = document.getElementById('req-global-cc')?.value.trim()||'';
+  const tabsEl = document.getElementById('ep-tabs');
+  const panelsEl = document.getElementById('ep-panels');
+  tabsEl.innerHTML=''; panelsEl.innerHTML='';
+  cards.forEach((card,i)=>{
+    const toEmails = card.blocks.map(b=>b.email).join('; ');
+    const label = card.blocks.map(b=>b.pc).join(', ');
+    const subj = `[TOA] Internship Placement Request — ${[...new Set(card.blocks.flatMap(b=>b.rows.map(r=>r.prog)))].join(', ')}`;
+    const ccStr = ['adpc@dsta.gov.sg (auto)', gCC, card.cardCC].filter(Boolean).join('; ');
+    const tab = document.createElement('div');
+    tab.className='tab'+(i===0?' active':'');
+    tab.textContent=label;
+    tab.onclick=()=>switchEPTab(i,cards.length);
+    tabsEl.appendChild(tab);
+    const panel = document.createElement('div');
+    panel.id='ep-'+i; panel.style.display=i===0?'block':'none';
+    panel.innerHTML=`<div class="email-preview">
+      <div class="email-hdr-bar">
+        <div class="email-field"><label>To:&nbsp;</label>${toEmails}</div>
+        <div class="email-field"><label>CC:&nbsp;</label><span style="background:var(--accent-light);color:var(--accent);padding:1px 6px;border-radius:4px;font-size:11.5px;">adpc@dsta.gov.sg (auto)</span>${gCC?' &nbsp;'+gCC:''}${card.cardCC?' &nbsp;'+card.cardCC:''}</div>
+        <div class="email-field"><label>Re:&nbsp;</label>${subj}</div>
+      </div>
+      <textarea class="email-body">${buildBody(card,deadline,reminder)}</textarea>
+    </div>`;
+    panelsEl.appendChild(panel);
+  });
+  document.getElementById('preview-sub').textContent=`${cards.length} email${cards.length>1?'s':''} ready — one per request`;
+  openModal('m-email-preview');
+}
+
+function switchEPTab(idx, total) {
+  document.getElementById('ep-tabs').querySelectorAll('.tab').forEach((t,i)=>{
+    t.classList.toggle('active',i===idx);
+    const p=document.getElementById('ep-'+i); if(p) p.style.display=i===idx?'block':'none';
+  });
+}
+
+function sendAll() {
+  closeModal('m-email-preview');
+  showPage('tracking');
+  setTimeout(()=>showToast('✉ Emails sent to PC Heads'),300);
+}
+</script>
+</body>
+</html>
